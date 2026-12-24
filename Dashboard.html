@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Monitoring Scan Resi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #14314d;
+    --blue: #1f4e79;
+    --blue-light: #4a7aa8;
+    --bg: #eef1f4;
+    --surface: #ffffff;
+    --border: #dbe2e8;
+    --text: #1b2430;
+    --muted: #5b6b7c;
+    --green: #2e8b57;
+    --amber: #b8860b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #b7c6d6;
+  }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+  .nav-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 16px;
+    font-weight: 700;
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .nav-btn:hover { background: #f2f6f9; }
+  input[type="date"] {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .today-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .today-btn:hover { background: #f2f6f9; }
+  .refresh-note {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .total-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--blue);
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .total-card .label {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .total-card .value {
+    font-size: 44px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0 0 8px 2px;
+  }
+  .breakdown {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .breakdown-row .name {
+    font-weight: 600;
+    font-size: 14px;
+    flex: 1;
+  }
+  .breakdown-row .qty {
+    font-weight: 700;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--navy);
+  }
+  .empty-note {
+    padding: 20px 16px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+  }
+  .search-box {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    background: #f4f7f9;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #eef1f4;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f9fbfc; }
+  .expedisi-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    color: #fff;
+  }
+  .status-line {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .status-line.error { color: #b3441e; }
+  .login-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .login-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .login-card h2 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .login-card p {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .login-card label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .login-card input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    margin-bottom: 14px;
+    font-family: inherit;
+  }
+  .login-card button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .login-card button:hover { background: var(--navy); }
+  .login-error {
+    color: #b3441e;
+    font-size: 12px;
+    margin: -8px 0 12px;
+    display: none;
+  }
+  .export-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .export-btn:hover { background: #f2f6f9; }
+</style>
+</head>
+<body>
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <h2>Monitoring Scan Resi</h2>
+      <p>Masuk untuk lihat data</p>
+      <form id="loginForm">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" autocomplete="username" />
+        <label for="loginPin">PIN</label>
+        <input type="password" id="loginPin" inputmode="numeric" autocomplete="current-password" />
+        <div class="login-error" id="loginError">Username atau PIN salah</div>
+        <button type="submit">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>📦 Monitoring Scan Resi</h1>
+      <p>Rekap harian, langsung dari sistem scan</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="nav-row">
+      <button class="nav-btn" id="btnPrev">‹</button>
+      <input type="date" id="dateInput" />
+      <button class="nav-btn" id="btnNext">›</button>
+      <button class="today-btn" id="btnToday">Hari ini</button>
+      <button class="export-btn" id="btnExport">⬇ Export Excel</button>
+      <button class="export-btn" id="btnRefresh">↻ Refresh</button>
+      <span class="refresh-note" id="refreshNote"></span>
+    </div>
+
+    <div id="content">
+      <div class="status-line">Memuat data...</div>
+    </div>
+  </main>
+
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHNsHOK7ONKpv7WCEaLJ3cRU98CjaJyfFSLw3Seoew6ZbUtTauiMYSCtPDsdfsRas/exec";
+const AUTO_REFRESH_MS = 30000;
+const ADMIN_USER = "Admin";
+const ADMIN_PIN  = "0368";
+
+let allRecords = [];
+let currentDayRecords = []; // data hari terpilih yang lagi ditampilkan, dipakai buat export
+const dateInput   = document.getElementById("dateInput");
+const contentEl   = document.getElementById("content");
+const refreshNote = document.getElementById("refreshNote");
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+
+function parseWaktu(w) {
+  if (!w) return null;
+  // Format 1: "dd/mm/yyyy HH:mm:ss" (dari formatWaktu() custom)
+  const m = w.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})$/);
+  if (m) {
+    return { dateKey: m[3] + "-" + m[2] + "-" + m[1], time: m[4] + ":" + m[5] + ":" + m[6] };
+  }
+  // Format 2: hasil new Date().toString() mentah, misal "Tue Jul 28 2026 13:12:27 GMT+0700 (...)"
+  const d = new Date(w);
+  if (!isNaN(d.getTime())) {
+    return {
+      dateKey: d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()),
+      time: pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds())
+    };
+  }
+  return null;
+}
+
+function getExpedisi(noResi) {
+  const match = String(noResi).trim().match(/^[A-Za-z]+/);
+  return match ? match[0].toUpperCase() : "LAINNYA";
+}
+
+// warna konsisten per kode ekspedisi, dibikin dari hash nama-nya
+function colorFor(code) {
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) hash = code.charCodeAt(i) + ((hash << 5) - hash);
+  const hue = Math.abs(hash) % 360;
+  return "hsl(" + hue + ", 55%, 42%)";
+}
+
+async function loadData() {
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + "?action=getData");
+    const json = await res.json();
+    if (json.status !== "ok") throw new Error(json.message || "Respon tidak dikenali");
+    allRecords = json.data || [];
+    render();
+    refreshNote.textContent = "Update terakhir " + new Date().toLocaleTimeString("id-ID");
+  } catch (err) {
+    contentEl.innerHTML = '<div class="status-line error">Gagal ambil data. Cek koneksi internet atau URL Apps Script.<br>' + err.message + '</div>';
+  }
+}
+
+function render() {
+  const selectedDate = dateInput.value;
+  const dayRecords = allRecords.filter(function(r) {
+    const parsed = parseWaktu(r.waktu);
+    return parsed && parsed.dateKey === selectedDate;
+  });
+
+  const total = dayRecords.length;
+
+  const counts = {};
+  dayRecords.forEach(function(r) {
+    const code = getExpedisi(r.noResi);
+    counts[code] = (counts[code] || 0) + 1;
+  });
+  const sortedCodes = Object.keys(counts).sort(function(a, b) { return counts[b] - counts[a]; });
+
+  let breakdownHtml = "";
+  if (sortedCodes.length === 0) {
+    breakdownHtml = '<div class="empty-note">Belum ada resi discan di tanggal ini</div>';
+  } else {
+    breakdownHtml = sortedCodes.map(function(code) {
+      return '<div class="breakdown-row">' +
+        '<span class="dot" style="background:' + colorFor(code) + '"></span>' +
+        '<span class="name">' + code + '</span>' +
+        '<span class="qty">' + counts[code] + '</span>' +
+        '</div>';
+    }).join("");
+  }
+
+  const sortedRecords = dayRecords.slice().sort(function(a, b) {
+    return parseWaktu(b.waktu).time.localeCompare(parseWaktu(a.waktu).time);
+  });
+  currentDayRecords = sortedRecords;
+
+  const rowsHtml = sortedRecords.map(function(r) {
+    const code = getExpedisi(r.noResi);
+    const time = (parseWaktu(r.waktu) || {}).time || "-";
+    return "<tr><td>" + time + "</td><td>" + escapeHtml(r.noResi) + "</td>" +
+      '<td><span class="expedisi-tag" style="background:' + colorFor(code) + '">' + code + "</span></td></tr>";
+  }).join("");
+
+  contentEl.innerHTML =
+    '<div class="total-card"><div class="label">Total resi discan</div><div class="value">' + total + '</div></div>' +
+    '<p class="section-label">Per ekspedisi</p>' +
+    '<div class="breakdown">' + breakdownHtml + '</div>' +
+    '<p class="section-label">Riwayat</p>' +
+    '<input type="text" class="search-box" id="searchBox" placeholder="Cari nomor resi..." />' +
+    '<table><thead><tr><th>Waktu</th><th>No Resi</th><th>Ekspedisi</th></tr></thead>' +
+    '<tbody id="logBody">' + (rowsHtml || '<tr><td colspan="3" class="empty-note">Tidak ada data</td></tr>') + '</tbody></table>';
+
+  document.getElementById("searchBox").addEventListener("input", function(e) {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = sortedRecords.filter(function(r) { return r.noResi.toLowerCase().includes(q); });
+    document.getElementById("logBody").innerHTML = filtered.map(function(r) {
+      const code = getExpedisi(r.noResi);
+      const time = (parseWaktu(r.waktu) || {}).time || "-";
+      return "<tr><td>" + time + "</td><td>" + escapeHtml(r.noResi) + "</td>" +
+        '<td><span class="expedisi-tag" style="background:' + colorFor(code) + '">' + code + "</span></td></tr>";
+    }).join("") || '<tr><td colspan="3" class="empty-note">Tidak ketemu</td></tr>';
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function shiftDate(days) {
+  const d = new Date(dateInput.value + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  dateInput.value = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  render();
+}
+
+function exportExcel() {
+  if (!currentDayRecords.length) {
+    alert("Tidak ada data di tanggal ini untuk diexport.");
+    return;
+  }
+  const rows = currentDayRecords.map(function(r) {
+    const parsed = parseWaktu(r.waktu) || {};
+    return {
+      "Waktu": (parsed.dateKey || "") + " " + (parsed.time || ""),
+      "No Resi": r.noResi,
+      "Ekspedisi": getExpedisi(r.noResi)
+    };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws["!cols"] = [{ wch: 20 }, { wch: 22 }, { wch: 12 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Scan Resi");
+  XLSX.writeFile(wb, "scan-resi-" + dateInput.value + ".xlsx");
+}
+
+document.getElementById("btnPrev").addEventListener("click", function() { shiftDate(-1); });
+document.getElementById("btnNext").addEventListener("click", function() { shiftDate(1); });
+document.getElementById("btnToday").addEventListener("click", function() { dateInput.value = todayStr(); render(); });
+document.getElementById("btnExport").addEventListener("click", exportExcel);
+document.getElementById("btnRefresh").addEventListener("click", loadData);
+dateInput.addEventListener("change", render);
+
+// --- Login gate ---
+const loginScreen = document.getElementById("loginScreen");
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const user = document.getElementById("loginUser").value.trim();
+  const pin  = document.getElementById("loginPin").value.trim();
+  if (user === ADMIN_USER && pin === ADMIN_PIN) {
+    loginScreen.style.display = "none";
+    dateInput.value = todayStr();
+    loadData();
+    setInterval(loadData, AUTO_REFRESH_MS);
+  } else {
+    document.getElementById("loginError").style.display = "block";
+  }
+});
+
+</script>
+</body>
+</html>
