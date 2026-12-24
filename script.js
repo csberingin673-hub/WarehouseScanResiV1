@@ -1,4 +1,4 @@
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxl27l6Y1eegB6loAU4lB-2-YFfbLdJi2qyUeLi8J7xMf1MpGBLqj_Vj8Kv-tbFDpdm/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyj95F88-I1_OTQcjptWjrMBWK6rsvWxM0liYA6LeBQBO8zniOBA8q-TxgrlFaOL_s/exec";
 const SCAN_COOLDOWN_MS = 3000;
 
 let html5QrCode     = null;
