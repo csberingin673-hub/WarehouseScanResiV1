@@ -1,0 +1,134 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+.app-header {
+  background: #1f4e79;
+  color: #fff;
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.app-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 30px;
+}
+
+/* STATUS BOX */
+.status-box {
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+.status-icon { font-size: 2.2rem; margin-bottom: 6px; }
+.status-text { font-size: 1.4rem; font-weight: 800; }
+.status-resi { font-size: 0.85rem; margin-top: 6px; opacity: 0.85; word-break: break-all; }
+
+.status-idle      { background: #e8edf2; color: #4b5563; }
+.status-loading   { background: #fef3c7; color: #92610a; }
+.status-valid     { background: #00b050; color: #fff; }
+.status-duplicate { background: #e74c3c; color: #fff; }
+.status-error     { background: #fdecea; color: #c0392b; border: 2px dashed #e74c3c; }
+
+/* CARD */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* KAMERA */
+#reader {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  min-height: 230px;
+}
+
+.camera-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.btn:active   { opacity: 0.75; }
+.btn:disabled { background: #e5e7eb !important; color: #9ca3af !important; cursor: not-allowed; }
+.btn-primary  { background: #1f4e79; color: #fff; }
+.btn-danger   { background: #e74c3c; color: #fff; }
+
+/* INFO */
+.info-card { padding: 6px 14px; }
+.info-row  { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; }
+.info-label { font-size: 0.8rem; color: #6b7280; font-weight: 500; }
+.info-value { font-size: 0.9rem; font-weight: 700; color: #111; text-align: right; word-break: break-all; max-width: 65%; }
+.info-divider { height: 1px; background: #f3f4f6; }
+
+/* RIWAYAT */
+.section-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+}
+
+.history-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.history-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: #f9fafb;
+  border-left: 4px solid #d1d5db;
+  gap: 8px;
+}
+
+.history-list li.h-valid     { border-left-color: #00b050; }
+.history-list li.h-duplicate { border-left-color: #e74c3c; }
+
+.h-resi { font-weight: 700; flex: 1; word-break: break-all; }
+.h-time { font-size: 0.72rem; color: #9ca3af; white-space: nowrap; }
+
+@media (max-width: 360px) {
+  .status-text { font-size: 1.2rem; }
+  .btn { font-size: 0.82rem; padding: 11px; }
+}
